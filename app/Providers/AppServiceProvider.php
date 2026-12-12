@@ -62,7 +62,7 @@ class AppServiceProvider extends ServiceProvider
                 Artisan::call('db:seed', ['--class' => TrainScheduleSeeder::class, '--force' => true]);
             }
 
-            if (Schema::hasTable('users') && User::query()->doesntExist() && filled(config('auth.admin.password'))) {
+            if (Schema::hasTable('users') && filled(config('auth.admin.password'))) {
                 Artisan::call('db:seed', ['--class' => AdminUserSeeder::class, '--force' => true]);
             }
 
