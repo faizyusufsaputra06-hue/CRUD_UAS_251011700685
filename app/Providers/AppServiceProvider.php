@@ -9,6 +9,7 @@ use Database\Seeders\TrainScheduleSeeder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
@@ -51,41 +52,72 @@ class AppServiceProvider extends ServiceProvider
         }
 
         try {
-            $ready = Schema::hasTable('sessions')
-                && Schema::hasTable('users')
-                && Schema::hasTable('train_schedules')
-                && Schema::hasColumn('train_schedules', 'fare');
+            $hasUsers = Schema::hasTable('users');
+            $hasSchedules = Schema::hasTable('train_schedules');
+            $hasSessions = Schema::hasTable('sessions');
+            $hasFare = $hasSchedules && Schema::hasColumn('train_schedules', 'fare');
 
-            if (! $ready) {
-                try {
-                    Artisan::call('migrate', ['--force' => true], new NullOutput());
-                } catch (Throwable $exception) {
-                    report($exception);
-                }
-            }
-
-            if (Schema::hasTable('users') && filled(config('auth.admin.password'))) {
+            $adminMarker = storage_path('framework/admin_synced');
+            if ($hasUsers && filled(config('auth.admin.password')) && (! is_file($adminMarker) || User::query()->doesntExist())) {
                 Model::unguarded(static function (): void {
                     (new AdminUserSeeder())->run();
                 });
+                @file_put_contents($adminMarker, (string) time());
             }
 
-            if (
-                Schema::hasTable('train_schedules')
-                && Schema::hasColumn('train_schedules', 'fare')
-                && TrainSchedule::query()->doesntExist()
-            ) {
+            if ($hasSchedules && TrainSchedule::query()->doesntExist()) {
                 Model::unguarded(static function (): void {
                     (new TrainScheduleSeeder())->run();
                 });
             }
 
-            if (
-                Schema::hasTable('train_schedules')
-                && Schema::hasColumn('train_schedules', 'fare')
-                && Schema::hasTable('users')
-                && User::query()->exists()
-            ) {
+            $needsMigration = ! $hasSessions || ! $hasUsers || ! $hasSchedules || ! $hasFare;
+            $retryMarker = storage_path('framework/migrate_retry_at');
+            $canRetryMigrate = ! is_file($retryMarker) || (time() - (int) @filemtime($retryMarker)) >= 300;
+
+            if ($needsMigration && $canRetryMigrate) {
+                @file_put_contents($retryMarker, (string) time());
+                try {
+                    if (DB::getDriverName() === 'mysql') {
+                        DB::statement('SET SESSION lock_wait_timeout = 3');
+                    }
+
+                    Artisan::call('migrate', ['--force' => true], new NullOutput());
+
+                    $hasUsers = Schema::hasTable('users');
+                    $hasSchedules = Schema::hasTable('train_schedules');
+                    $hasSessions = Schema::hasTable('sessions');
+                    $hasFare = $hasSchedules && Schema::hasColumn('train_schedules', 'fare');
+
+                    if ($hasUsers && filled(config('auth.admin.password'))) {
+                        Model::unguarded(static function (): void {
+                            (new AdminUserSeeder())->run();
+                        });
+                    }
+
+                    if ($hasSchedules && TrainSchedule::query()->doesntExist()) {
+                        Model::unguarded(static function (): void {
+                            (new TrainScheduleSeeder())->run();
+                        });
+                    } elseif ($hasFare) {
+                        DB::table('train_schedules')
+                            ->whereNull('fare')
+                            ->select(['id', 'origin_station', 'destination_station'])
+                            ->orderBy('id')
+                            ->get()
+                            ->each(function (object $row): void {
+                                $fare = TrainSchedule::lookupOfficialFare((string) $row->origin_station, (string) $row->destination_station);
+                                if ($fare !== null) {
+                                    DB::table('train_schedules')->where('id', $row->id)->update(['fare' => $fare]);
+                                }
+                            });
+                    }
+                } catch (Throwable $exception) {
+                    report($exception);
+                }
+            }
+
+            if ($hasSessions && $hasUsers && $hasSchedules && $hasFare && User::query()->exists()) {
                 @file_put_contents($marker, (string) now()->toIso8601String());
             }
         } catch (Throwable $exception) {

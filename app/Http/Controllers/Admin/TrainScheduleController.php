@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\TrainSchedule;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -50,6 +51,9 @@ class TrainScheduleController extends Controller
             ? $request->file('image_upload')->store('uploads/schedules', 'public')
             : $data['image_path'];
         $data['fare'] ??= TrainSchedule::lookupOfficialFare($data['origin_station'], $data['destination_station']);
+        if (! Schema::hasColumn('train_schedules', 'fare')) {
+            unset($data['fare']);
+        }
         unset($data['image_upload']);
 
         TrainSchedule::create($data);
@@ -80,6 +84,9 @@ class TrainScheduleController extends Controller
         }
 
         $data['fare'] ??= TrainSchedule::lookupOfficialFare($data['origin_station'], $data['destination_station']);
+        if (! Schema::hasColumn('train_schedules', 'fare')) {
+            unset($data['fare']);
+        }
         unset($data['image_upload']);
         $trainSchedule->update($data);
 

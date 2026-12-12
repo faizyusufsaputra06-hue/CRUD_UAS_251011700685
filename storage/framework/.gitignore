@@ -1,9 +1,11 @@
+admin_synced
 compiled.php
 config.php
 db_bootstrapped
 down
 events.php
 maintenance.php
+migrate_retry_at
 routes-v7.php
 schedule-*
 services.json

@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\TrainSchedule;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Schema;
 
 class TrainScheduleSeeder extends Seeder
 {
@@ -12,6 +13,8 @@ class TrainScheduleSeeder extends Seeder
         if (TrainSchedule::query()->exists()) {
             return;
         }
+
+        $hasFareColumn = Schema::hasColumn('train_schedules', 'fare');
 
         $rows = [
             ['Ratangga 01', 'bundaran-hi.jpg', 'Bundaran HI', 'Dukuh Atas BNI', '05:10', '05:13'],
@@ -23,15 +26,20 @@ class TrainScheduleSeeder extends Seeder
         ];
 
         foreach ($rows as [$name, $image, $origin, $destination, $departure, $arrival]) {
-            TrainSchedule::create([
+            $payload = [
                 'train_name' => $name,
                 'image_path' => $image,
                 'origin_station' => $origin,
                 'destination_station' => $destination,
                 'departure_time' => $departure,
                 'arrival_time' => $arrival,
-                'fare' => TrainSchedule::lookupOfficialFare($origin, $destination),
-            ]);
+            ];
+
+            if ($hasFareColumn) {
+                $payload['fare'] = TrainSchedule::lookupOfficialFare($origin, $destination);
+            }
+
+            TrainSchedule::create($payload);
         }
     }
 }
