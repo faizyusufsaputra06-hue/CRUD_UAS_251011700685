@@ -1,0 +1,1 @@
+{"routes":[{"path":"/","title":"Jadwal MRT Jakarta"},{"path":"/jadwal/:trainSchedule","title":"Detail jadwal"},{"path":"/login","title":"Masuk admin"},{"path":"/admin","title":"Panel admin"},{"path":"/admin/jadwal/create","title":"Tambah jadwal"},{"path":"/admin/jadwal/:trainSchedule/edit","title":"Ubah jadwal"},{"path":"/admin/laporan/pdf","title":"Laporan jadwal PDF"}]}
