@@ -10,9 +10,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::table('train_schedules', function (Blueprint $table): void {
-            $table->unsignedInteger('fare')->nullable()->after('arrival_time');
-        });
+        if (! Schema::hasTable('train_schedules')) {
+            return;
+        }
+
+        if (! Schema::hasColumn('train_schedules', 'fare')) {
+            Schema::table('train_schedules', function (Blueprint $table): void {
+                $table->unsignedInteger('fare')->nullable()->after('arrival_time');
+            });
+        }
 
         DB::table('train_schedules')
             ->select(['id', 'origin_station', 'destination_station'])
