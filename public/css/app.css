@@ -13,39 +13,53 @@
 .fare-result-box small{font-size:10px;letter-spacing:1.5px}
 .fare-result-box strong{font-size:32px;line-height:1;white-space:nowrap}
 
+/* Pagination pada tampilan HP */
 @media (max-width: 575.98px) {
-    .pagination-wrap nav {
+    .pagination-wrap nav,
+    .table-footer nav {
         width: 100%;
         justify-content: center !important;
     }
 
-    .pagination-wrap nav .d-sm-none {
+    .table-footer {
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+    }
+
+    .pagination-wrap nav .d-sm-none,
+    .table-footer nav .d-sm-none {
         width: 100%;
     }
 
-    .pagination-wrap nav .d-sm-none .pagination {
+    .pagination-wrap nav .d-sm-none .pagination,
+    .table-footer nav .d-sm-none .pagination {
         width: 100%;
         justify-content: center;
         gap: 10px;
     }
 
-    .pagination-wrap nav .d-sm-none .page-link {
-        display: inline-flex;
+    .pagination-wrap nav .d-sm-none .pagination .page-item .page-link,
+    .table-footer nav .d-sm-none .pagination .page-item .page-link {
+        display: inline-flex !important;
         align-items: center;
         justify-content: center;
-        width: auto;
+        width: auto !important;
         min-width: 44px;
         height: 44px;
         padding: 0 16px;
-        border: 1px solid var(--line);
+        border: 1px solid var(--line) !important;
         border-radius: 999px !important;
-        background: #fff;
+        background: var(--white);
         color: var(--ink);
+        font-size: 12px;
         white-space: nowrap;
     }
 
-    .pagination-wrap nav .d-sm-none .page-item.disabled .page-link {
+    .pagination-wrap nav .d-sm-none .pagination .page-item.disabled .page-link,
+    .table-footer nav .d-sm-none .pagination .page-item.disabled .page-link {
         background: #eef3f0;
         color: #87938f;
+        opacity: 1;
     }
 }
