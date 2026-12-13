@@ -20,8 +20,9 @@ class PublicScheduleController extends Controller
                 });
             })
             ->orderBy('departure_time')
-            ->paginate(8)
-            ->withQueryString();
+            ->paginate(6)
+            ->withQueryString()
+            ->fragment('jadwal');
 
         $stations = array_values(config('stations'));
         $fares = config('fares');

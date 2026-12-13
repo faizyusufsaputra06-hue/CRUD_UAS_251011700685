@@ -7,7 +7,10 @@
             <div class="eyebrow"><span class="signal-dot"></span> JAKARTA · LINTASAN KOTA</div>
             <h1>Perjalanan yang<br><em>terhubung.</em></h1>
             <p class="hero-lead">Jelajahi jadwal perjalanan MRT dengan cara yang lebih mudah dibaca. Temukan rute dan waktu keberangkatan dalam satu pandangan.</p>
-            <a class="btn btn-signal" href="#jadwal">Lihat jadwal <span aria-hidden="true">↓</span></a>
+            <div class="hero-actions">
+                <a class="btn btn-signal" href="#jadwal">Lihat jadwal <span aria-hidden="true">↓</span></a>
+                <a class="btn btn-signal-outline" href="#tarif">Cek tarif</a>
+            </div>
             <div class="hero-caption"><span class="caption-line"></span><span>Rute Bundaran HI — Lebak Bulus</span></div>
         </div>
         <div class="hero-photo" role="img" aria-label="Kereta melintas di kawasan stasiun MRT Jakarta"><div class="hero-photo-label"><span class="live-chip">JALUR UTAMA</span><strong>North–South Line</strong><small>Bundaran HI ↔ Lebak Bulus</small></div><div class="photo-index">01 / 13</div></div>
@@ -20,7 +23,7 @@
             <div><div class="eyebrow dark-eyebrow">PAPAN KEBERANGKATAN <span>·</span> DEMO</div><h2>Jadwal perjalanan</h2><p class="section-lead">Pilih tujuan Anda, lalu simpan waktu keberangkatan.</p></div>
             <form action="{{ route('home') }}#jadwal" method="GET" class="schedule-search"><label class="visually-hidden" for="schedule-search">Cari nama kereta atau stasiun</label><input id="schedule-search" name="q" value="{{ $search }}" type="search" placeholder="Cari kereta atau stasiun"><button type="submit" aria-label="Cari">⌕</button></form>
         </div>
-        <div class="schedule-meta"><span><b>{{ $schedules->total() }}</b> perjalanan terdaftar</span><span class="simulation-note"><i></i> Jadwal simulasi untuk tugas UAS</span></div>
+        <div class="schedule-meta"><span><b>{{ $schedules->total() }}</b> perjalanan terdaftar</span></div>
         <div class="schedule-grid">
         @forelse ($schedules as $schedule)
             <article class="schedule-card">
@@ -48,7 +51,7 @@
             </div>
             <div class="fare-panel-controls">
                 <div class="row g-3 align-items-end">
-                    <div class="col-md-5">
+                    <div class="col-sm-6">
                         <label class="form-label" for="fare-calc-origin">Stasiun Awal</label>
                         <select class="form-select" id="fare-calc-origin">
                             @foreach ($stations as $station)
@@ -56,7 +59,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-5">
+                    <div class="col-sm-6">
                         <label class="form-label" for="fare-calc-destination">Stasiun Tujuan</label>
                         <select class="form-select" id="fare-calc-destination">
                             @foreach ($stations as $station)
@@ -64,7 +67,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div class="col-md-2">
+                    <div class="col-12">
                         <div class="fare-result-box">
                             <small>TARIF</small>
                             <strong id="fare-calc-output">Rp14.000</strong>
